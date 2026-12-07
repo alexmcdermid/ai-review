@@ -1,5 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import OpenAI from "openai";
+import { Agent, fetch as undiciFetch } from "undici";
 
 const GENERAL_REVIEW_FOCUS = `Report only issues worth a reviewer's time: bugs, incorrect logic, security problems, data loss or corruption, race conditions, broken error handling, performance problems that matter at realistic scale, and changes that break existing callers or contracts. Skip style, formatting, naming preferences, and praise. If the change looks correct, return no findings; an empty review is a good outcome.`;
 
@@ -45,6 +46,7 @@ const REVIEW_TIERS = {
 };
 
 const ANTHROPIC_MAX_OUTPUT_TOKENS = 128_000;
+const OPENAI_REQUEST_TIMEOUT_MILLISECONDS = 55 * 60 * 1000;
 const PROVIDERS_BY_OPTION = { anthropic: ["anthropic"], openai: ["openai"], both: ["anthropic", "openai"] };
 const REVIEW_COMMAND_USAGE = "/ai-review [light|standard|deep|security] [anthropic|openai|both]";
 const GENERATED_FILE_PATTERN = /(^|\/)(package-lock\.json|yarn\.lock|pnpm-lock\.yaml)$|\.min\.(js|css)$|\.map$/;
@@ -251,7 +253,15 @@ async function reviewWithAnthropic(modelConfig, systemPrompt, prompt) {
 }
 
 async function reviewWithOpenAI(modelConfig, systemPrompt, prompt) {
-  const client = new OpenAI({ apiKey: requireEnv("OPENAI_API_REVIEWER_KEY"), timeout: 55 * 60 * 1000 });
+  // A non-streamed response sends no headers until the review is done; Node's built-in fetch stops waiting for them after 5 minutes.
+  const client = new OpenAI({
+    apiKey: requireEnv("OPENAI_API_REVIEWER_KEY"),
+    timeout: OPENAI_REQUEST_TIMEOUT_MILLISECONDS,
+    fetch: undiciFetch,
+    fetchOptions: {
+      dispatcher: new Agent({ headersTimeout: OPENAI_REQUEST_TIMEOUT_MILLISECONDS, bodyTimeout: OPENAI_REQUEST_TIMEOUT_MILLISECONDS }),
+    },
+  });
   const response = await client.responses.create({
     model: modelConfig.model,
     instructions: systemPrompt,

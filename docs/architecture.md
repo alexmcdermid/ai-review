@@ -91,6 +91,8 @@ sequenceDiagram
 
 Providers run in parallel and post separately, so one failing doesn't block the other. If any provider fails, the job also fails.
 
+A review at high effort can take many minutes. The Anthropic request streams. The OpenAI request doesn't, so no response headers arrive until the review is done. Node's built-in `fetch` stops waiting for headers after 5 minutes, so the OpenAI client uses undici's own `fetch` with header and body timeouts that match its 55-minute timeout.
+
 ## Review tiers
 
 The comment picks a tier and providers. If the comment names none, the action uses the `default-tier` and `default-providers` inputs.
