@@ -31,7 +31,7 @@ const REVIEW_TIERS = {
     maxPromptCharacters: 800_000,
     models: {
       anthropic: { model: "claude-fable-5-2", displayName: "Claude Fable 5.2", effort: "xhigh", usdPerMillionInputTokens: 8, usdPerMillionOutputTokens: 40, supportsRefusalFallback: true },
-      openai: { model: "gpt-6.2-astra", displayName: "GPT-6.2 Astra", effort: "max", usdPerMillionInputTokens: 8, usdPerMillionOutputTokens: 40 },
+      openai: { model: "gpt-6.3-astra", displayName: "GPT-6.3 Astra", effort: "max", usdPerMillionInputTokens: 8, usdPerMillionOutputTokens: 40 },
     },
   },
   security: {
