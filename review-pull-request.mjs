@@ -40,7 +40,7 @@ const REVIEW_TIERS = {
     maxPromptCharacters: 800_000,
     models: {
       anthropic: { model: "claude-opus-5-5", displayName: "Claude Opus 5.5", effort: "xhigh", usdPerMillionInputTokens: 4, usdPerMillionOutputTokens: 20, supportsRefusalFallback: true },
-      openai: { model: "gpt-6.2-sol", displayName: "GPT-6.2 Sol", effort: "max", usdPerMillionInputTokens: 2, usdPerMillionOutputTokens: 10 },
+      openai: { model: "gpt-6.3-astra", displayName: "GPT-6.3 Astra", effort: "max", usdPerMillionInputTokens: 8, usdPerMillionOutputTokens: 40 },
     },
   },
 };
